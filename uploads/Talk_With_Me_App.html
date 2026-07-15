@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="theme-color" content="#e76f51">
+<title>Talk With Me! — Ivan's Conversation App</title>
+<style>
+:root{
+  --coral:#e76f51; --teal:#2a9d8f; --gold:#e9c46a; --plum:#6d597a; --blue:#457b9d;
+  --ink:#2d3142; --paper:#fffdf8; --cloud:#eef3fb; --line:#d8dce8;
+}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:"Comic Sans MS","Segoe UI",Verdana,sans-serif;
+  background:var(--paper); color:var(--ink);
+  max-width:520px; margin:0 auto; min-height:100vh;
+  display:flex; flex-direction:column; user-select:none;
+}
+.parent-text{font-family:"Segoe UI",Verdana,sans-serif;}
+.screen{display:none; flex:1; flex-direction:column; padding:18px 16px 28px; animation:fadein .25s ease;}
+.screen.active{display:flex;}
+@keyframes fadein{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+@media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+
+h1{font-size:30px; color:var(--coral);}
+h2{font-size:22px; color:var(--ink);}
+.sub{font-size:14px; color:#6b7280; margin-top:2px;}
+
+.topbar{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+.backbtn{border:none; background:var(--cloud); color:var(--blue); font-size:22px; font-weight:bold;
+  width:44px; height:44px; border-radius:14px; cursor:pointer;}
+.startotal{margin-left:auto; background:#fdf6ec; border:2px solid var(--gold); border-radius:999px;
+  padding:6px 14px; font-weight:bold; font-size:16px; color:#8a6d2f;}
+
+.weektile{display:flex; align-items:center; gap:14px; width:100%; border:3px solid var(--line);
+  background:#fff; border-radius:20px; padding:14px; margin-bottom:12px; cursor:pointer; text-align:left;
+  font-family:inherit; transition:transform .1s;}
+.weektile:active{transform:scale(.98);}
+.weektile .wnum{width:52px; height:52px; border-radius:16px; color:#fff; font-weight:bold; font-size:22px;
+  display:flex; align-items:center; justify-content:center; flex:0 0 52px;}
+.weektile .wtitle{font-size:18px; font-weight:bold;}
+.weektile .wsub{font-size:13px; color:#6b7280;}
+.weektile .wstars{margin-left:auto; font-size:15px; color:#8a6d2f; white-space:nowrap;}
+.c1{background:var(--coral);} .c2{background:var(--teal);} .c3{background:var(--gold); color:#5a4500 !important;}
+.c4{background:var(--plum);} .c5{background:var(--blue);}
+
+.bigbtn{display:block; width:100%; border:none; border-radius:20px; padding:16px; font-size:19px;
+  font-weight:bold; font-family:inherit; cursor:pointer; color:#fff; margin-top:12px; transition:transform .1s;}
+.bigbtn:active{transform:scale(.97);}
+.bigbtn.coral{background:var(--coral);} .bigbtn.teal{background:var(--teal);}
+.bigbtn.blue{background:var(--blue);} .bigbtn.ghost{background:var(--cloud); color:var(--blue);}
+.bigbtn.gold{background:var(--gold); color:#5a4500;}
+
+.card{background:#fff; border:3px solid var(--line); border-radius:24px; padding:20px 18px; text-align:center;}
+.qbubble{display:inline-block; background:var(--cloud); color:#1d3557; font-size:22px; font-weight:bold;
+  border-radius:18px; padding:10px 18px; margin-top:14px; line-height:1.3;}
+.answer{font-size:28px; font-weight:bold; color:var(--teal); margin-top:16px; min-height:40px; line-height:1.35;}
+.answer .trace{color:#b8c0d4; font-style:italic;}
+.answer .blank{display:inline-block; border-bottom:3px solid var(--ink); min-width:90px;}
+.picture{margin-top:6px;}
+.picture svg{max-width:150px; height:auto;}
+.pictures2{display:flex; justify-content:center; gap:10px;}
+.pictures2 svg{max-width:110px; height:auto;}
+
+.pausewrap{position:relative; width:150px; height:150px; margin:14px auto 0; display:none;}
+.pausewrap.show{display:block;}
+.pausewrap svg.ring{position:absolute; inset:0; transform:rotate(-90deg);}
+.pausewrap .shh{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;}
+.ring .track{fill:none; stroke:var(--cloud); stroke-width:10;}
+.ring .prog{fill:none; stroke:var(--teal); stroke-width:10; stroke-linecap:round;
+  stroke-dasharray:408; stroke-dashoffset:0;}
+.counting .prog{animation:count 5s linear forwards;}
+@keyframes count{from{stroke-dashoffset:0;} to{stroke-dashoffset:408;}}
+.pausemsg{font-size:16px; color:var(--blue); font-weight:bold; margin-top:8px;}
+
+.speakbtn{border:none; background:var(--cloud); border-radius:16px; padding:8px 16px; font-size:15px;
+  color:var(--blue); font-weight:bold; font-family:inherit; cursor:pointer; margin-top:10px;}
+
+.judge{display:none; gap:10px; margin-top:14px;}
+.judge.show{display:flex;}
+.judge button{flex:1; border:none; border-radius:18px; padding:14px 8px; font-size:16px; font-weight:bold;
+  font-family:inherit; cursor:pointer;}
+.judge .own{background:var(--teal); color:#fff;}
+.judge .helped{background:var(--cloud); color:var(--blue);}
+
+.progressdots{display:flex; gap:6px; justify-content:center; margin-bottom:10px;}
+.pdot{width:11px; height:11px; border-radius:50%; background:var(--line);}
+.pdot.done{background:var(--teal);} .pdot.now{background:var(--coral);}
+
+.starburst{position:fixed; left:50%; top:40%; font-size:64px; transform:translate(-50%,-50%) scale(0);
+  pointer-events:none; z-index:50;}
+.starburst.go{animation:burst .8s ease forwards;}
+@keyframes burst{0%{transform:translate(-50%,-50%) scale(0); opacity:1;}
+  60%{transform:translate(-50%,-50%) scale(1.6); opacity:1;}
+  100%{transform:translate(-50%,-50%) scale(1.1); opacity:0;}}
+
+.stepcard{display:flex; align-items:center; gap:16px; background:#fff; border:3px solid var(--line);
+  border-radius:20px; padding:14px; margin-bottom:12px;}
+.stepcard .n{width:42px; height:42px; border-radius:50%; color:#fff; font-weight:bold; font-size:20px;
+  display:flex; align-items:center; justify-content:center; flex:0 0 42px;}
+.stepcard p{font-size:19px; font-weight:bold;}
+.stepcard .hint{font-size:13px; color:#6b7280; font-weight:normal;}
+
+label{display:block; font-size:14px; font-weight:bold; margin:12px 0 4px; color:var(--ink);
+  font-family:"Segoe UI",Verdana,sans-serif;}
+input[type=text]{width:100%; border:3px solid var(--line); border-radius:14px; padding:12px;
+  font-size:17px; font-family:inherit; background:#fff; color:var(--ink);}
+input[type=text]:focus{outline:none; border-color:var(--blue);}
+
+table.chart{border-collapse:collapse; width:100%; margin-top:12px;}
+table.chart th, table.chart td{border:2px solid var(--line); padding:8px 4px; text-align:center; font-size:14px;}
+table.chart th{background:var(--cloud); color:#1d3557;}
+
+.tip{background:#fdf6ec; border-left:5px solid var(--gold); border-radius:0 12px 12px 0;
+  padding:10px 14px; font-size:13.5px; margin-top:12px; text-align:left; line-height:1.5;}
+.donecard{text-align:center; padding-top:30px;}
+.donecard .big{font-size:60px;}
+</style>
+</head>
+<body>
+<div id="starburst" class="starburst">⭐</div>
+
+<!-- ============ HOME ============ -->
+<div id="scr-home" class="screen active">
+  <div class="topbar">
+    <div>
+      <h1 id="home-title">Talk With Me!</h1>
+      <div class="sub parent-text">10 minutes a day. Little words, big wins.</div>
+    </div>
+    <div class="startotal">⭐ <span id="total-stars">0</span></div>
+  </div>
+  <div id="week-list"></div>
+  <button class="bigbtn ghost" onclick="show('scr-steps')">🗣️ Ivan's Talking Steps</button>
+  <button class="bigbtn ghost" onclick="renderChart();show('scr-chart')">⭐ Star Chart</button>
+  <button class="bigbtn ghost parent-text" style="font-size:15px" onclick="show('scr-setup')">⚙️ Parent setup (answers &amp; how-to)</button>
+</div>
+
+<!-- ============ STEPS ============ -->
+<div id="scr-steps" class="screen">
+  <div class="topbar"><button class="backbtn" onclick="show('scr-home')">‹</button><h2>My Talking Steps</h2></div>
+  <div class="stepcard"><div class="n" style="background:var(--coral)">1</div><div id="stepicon1"></div>
+    <div><p>I listen to the question.</p></div></div>
+  <div class="stepcard"><div class="n" style="background:var(--teal)">2</div><div id="stepicon2"></div>
+    <div><p>I keep my lips quiet.</p><p class="hint">I do not say the question.</p></div></div>
+  <div class="stepcard"><div class="n" style="background:var(--gold); color:#5a4500">3</div><div id="stepicon3"></div>
+    <div><p>I think about MY answer.</p><p class="hint">Thinking time is allowed!</p></div></div>
+  <div class="stepcard"><div class="n" style="background:var(--blue)">4</div><div id="stepicon4"></div>
+    <div><p>I say MY answer.</p><p class="hint">My words are my superpower!</p></div></div>
+  <button class="bigbtn coral" onclick="show('scr-home')">Ready to talk! 🎉</button>
+</div>
+
+<!-- ============ SETUP ============ -->
+<div id="scr-setup" class="screen parent-text">
+  <div class="topbar"><button class="backbtn" onclick="show('scr-home')">‹</button><h2>Parent setup</h2></div>
+  <div class="tip"><b>The routine for every card:</b> tap 🔊 to ask (or read it aloud yourself) → put a finger to
+  <i>your</i> lips → tap the big <b>Quiet lips</b> button (a 5-second ring counts down — say nothing!) → the answer
+  cue appears → your child answers → tap <b>⭐ Own answer</b> or <b>Needed help</b>. Celebrate every own answer out
+  loud, then reply like a real conversation. Never scold an echo — just run the pause again.</div>
+  <label>Child's name</label><input type="text" id="set-name" placeholder="Ivan">
+  <label>Age</label><input type="text" id="set-age" placeholder="7">
+  <label>Town / city you live in</label><input type="text" id="set-city" placeholder="e.g. Kampala">
+  <label>Favourite food</label><input type="text" id="set-food" placeholder="e.g. chips">
+  <label>Favourite animal</label><input type="text" id="set-animal" placeholder="e.g. dogs">
+  <label>Who is in the family (short list)</label><input type="text" id="set-family" placeholder="e.g. Mum, Dad and me">
+  <button class="bigbtn teal" onclick="saveSetup()">Save</button>
+  <div class="tip">These answers appear on the "All About Me" cards so your child reads <i>true</i> sentences about
+  themselves. This app supports — but doesn't replace — a speech-language therapist.</div>
+</div>
+
+<!-- ============ SESSION ============ -->
+<div id="scr-session" class="screen">
+  <div class="topbar"><button class="backbtn" onclick="endEarly()">‹</button><h2 id="sess-title"></h2></div>
+  <div class="progressdots" id="dots"></div>
+  <div class="card">
+    <div class="picture" id="card-pic"></div>
+    <div class="qbubble" id="card-q"></div><br>
+    <button class="speakbtn" id="btn-speak" onclick="speakQ()">🔊 Ask the question</button>
+    <div class="pausewrap" id="pausewrap">
+      <svg class="ring" viewBox="0 0 150 150"><circle class="track" cx="75" cy="75" r="65"/>
+      <circle class="prog" id="ringprog" cx="75" cy="75" r="65"/></svg>
+      <div class="shh" id="shhicon"></div>
+    </div>
+    <div class="pausemsg" id="pausemsg"></div>
+    <div class="answer" id="card-a"></div>
+    <button class="bigbtn teal" id="btn-pause" onclick="startPause()">🤫 Quiet lips… wait!</button>
+    <button class="bigbtn ghost" id="btn-hint" style="display:none" onclick="showHint()">Show a hint</button>
+  </div>
+  <div class="judge" id="judge">
+    <button class="own" onclick="mark(true)">⭐ Own answer!</button>
+    <button class="helped" onclick="mark(false)">Needed help</button>
+  </div>
+</div>
+
+<!-- ============ SESSION DONE ============ -->
+<div id="scr-done" class="screen">
+  <div class="donecard">
+    <div class="big">🏆</div>
+    <h1 id="done-head">Session done!</h1>
+    <p style="font-size:20px; margin-top:10px;">You earned <b><span id="done-stars">0</span> ⭐</b> today!</p>
+    <p class="sub parent-text" id="done-note" style="margin-top:8px;"></p>
+    <button class="bigbtn coral" onclick="show('scr-home');renderHome()">Back home</button>
+  </div>
+</div>
+
+<!-- ============ STAR CHART ============ -->
+<div id="scr-chart" class="screen">
+  <div class="topbar"><button class="backbtn" onclick="show('scr-home')">‹</button><h2>Star Chart</h2></div>
+  <div id="chartbox"></div>
+  <div class="tip parent-text"><b>Reading the chart:</b> each cell is one practice day — the number is stars earned
+  (own answers). Watching own-answers climb week by week is your proof it's working, and great to show a speech
+  therapist.</div>
+</div>
+
+<script>
+/* ================= SVG art (same drawings as the printed workbook) ================= */
+function W(inner,s){return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;}
+const ART = {
+apple:s=>W(`<path d="M50 30 C30 15 12 30 12 52 C12 75 30 92 50 92 C70 92 88 75 88 52 C88 30 70 15 50 30Z" fill="#e63946"/><path d="M50 28 C50 18 55 12 62 10" stroke="#6b4423" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="66" cy="18" rx="10" ry="6" fill="#57a639" transform="rotate(-25 66 18)"/><ellipse cx="34" cy="45" rx="7" ry="12" fill="#fff" opacity=".25"/>`,s),
+banana:s=>W(`<path d="M18 30 C15 60 35 85 70 85 C80 85 88 80 90 74 C88 78 78 79 70 78 C42 74 26 52 26 30 Z" fill="#f4c430" stroke="#d9a400" stroke-width="3"/><rect x="14" y="24" width="10" height="12" rx="3" fill="#8a6d2f"/><rect x="86" y="72" width="9" height="9" rx="3" fill="#6b4423"/>`,s),
+dog:s=>W(`<ellipse cx="50" cy="66" rx="30" ry="24" fill="#c68642"/><circle cx="50" cy="38" r="22" fill="#c68642"/><ellipse cx="31" cy="26" rx="8" ry="14" fill="#8a5a2a" transform="rotate(-20 31 26)"/><ellipse cx="69" cy="26" rx="8" ry="14" fill="#8a5a2a" transform="rotate(20 69 26)"/><circle cx="42" cy="36" r="3.5" fill="#2d3142"/><circle cx="58" cy="36" r="3.5" fill="#2d3142"/><ellipse cx="50" cy="46" rx="9" ry="7" fill="#f2e2ce"/><ellipse cx="50" cy="44" rx="4" ry="3" fill="#2d3142"/><path d="M50 47 L50 51 M46 53 Q50 56 54 53" stroke="#2d3142" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M78 60 Q92 52 88 42" stroke="#c68642" stroke-width="8" fill="none" stroke-linecap="round"/>`,s),
+cat:s=>W(`<ellipse cx="50" cy="68" rx="27" ry="22" fill="#9b8c98"/><circle cx="50" cy="38" r="21" fill="#9b8c98"/><path d="M32 26 L28 8 L44 20 Z" fill="#9b8c98"/><path d="M68 26 L72 8 L56 20 Z" fill="#9b8c98"/><path d="M34 24 L32 14 L41 20 Z" fill="#f3b0c3"/><path d="M66 24 L68 14 L59 20 Z" fill="#f3b0c3"/><circle cx="42" cy="36" r="3.5" fill="#2d3142"/><circle cx="58" cy="36" r="3.5" fill="#2d3142"/><path d="M47 45 L53 45 L50 49 Z" fill="#f3b0c3"/><path d="M50 49 L50 52 M45 54 Q50 58 55 54" stroke="#2d3142" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M30 44 L14 40 M30 48 L14 50 M70 44 L86 40 M70 48 L86 50" stroke="#2d3142" stroke-width="1.6"/><path d="M76 62 Q94 58 90 44" stroke="#9b8c98" stroke-width="7" fill="none" stroke-linecap="round"/>`,s),
+ball:s=>W(`<circle cx="50" cy="50" r="38" fill="#e63946" stroke="#b02a35" stroke-width="3"/><path d="M50 31 L55.5 44.5 L70 44.5 L58.5 53.5 L63 68 L50 59.5 L37 68 L41.5 53.5 L30 44.5 L44.5 44.5 Z" fill="#f9c74f"/><ellipse cx="35" cy="33" rx="9" ry="5" fill="#fff" opacity=".45" transform="rotate(-30 35 33)"/>`,s),
+cup:s=>W(`<path d="M25 25 L75 25 L70 85 L30 85 Z" fill="#457b9d"/><path d="M75 32 Q92 34 90 48 Q88 62 70 60" stroke="#457b9d" stroke-width="7" fill="none"/><rect x="25" y="25" width="50" height="10" fill="#2f5d80"/><ellipse cx="50" cy="25" rx="25" ry="6" fill="#a8c6dd"/>`,s),
+sun:s=>{let r='';for(let a=0;a<12;a++){const x=50+44*Math.cos(a*Math.PI/6),y=50+44*Math.sin(a*Math.PI/6);r+=`<line x1="50" y1="50" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#f4a261" stroke-width="5" stroke-linecap="round"/>`;}
+return W(r+`<circle cx="50" cy="50" r="26" fill="#f9c74f" stroke="#f4a261" stroke-width="3"/><circle cx="43" cy="46" r="3" fill="#2d3142"/><circle cx="57" cy="46" r="3" fill="#2d3142"/><path d="M42 56 Q50 63 58 56" stroke="#2d3142" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,s);},
+car:s=>W(`<path d="M14 62 L18 46 Q20 40 27 40 L40 40 L48 28 Q50 25 54 25 L68 25 Q72 25 74 29 L80 40 Q88 42 88 50 L88 62 Z" fill="#2a9d8f"/><rect x="52" y="30" width="16" height="10" rx="2" fill="#cfe8ff"/><circle cx="30" cy="64" r="10" fill="#2d3142"/><circle cx="30" cy="64" r="4" fill="#9aa0b0"/><circle cx="72" cy="64" r="10" fill="#2d3142"/><circle cx="72" cy="64" r="4" fill="#9aa0b0"/>`,s),
+house:s=>W(`<rect x="22" y="45" width="56" height="42" fill="#f4a261"/><path d="M14 47 L50 16 L86 47 Z" fill="#e63946"/><rect x="44" y="62" width="14" height="25" fill="#6b4423"/><rect x="28" y="52" width="12" height="12" fill="#cfe8ff" stroke="#2d3142" stroke-width="2"/><rect x="62" y="52" width="12" height="12" fill="#cfe8ff" stroke="#2d3142" stroke-width="2"/>`,s),
+book:s=>W(`<path d="M50 25 Q30 15 12 22 L12 78 Q30 71 50 80 Q70 71 88 78 L88 22 Q70 15 50 25 Z" fill="#457b9d"/><path d="M50 25 L50 80" stroke="#2f5d80" stroke-width="3"/><path d="M20 32 L42 28 M20 42 L42 38 M20 52 L42 48 M58 28 L80 32 M58 38 L80 42 M58 48 L80 52" stroke="#cfe8ff" stroke-width="2.5" stroke-linecap="round"/>`,s),
+milk:s=>W(`<path d="M35 12 L65 12 L65 24 L74 40 L74 86 Q74 90 70 90 L30 90 Q26 90 26 86 L26 40 L35 24 Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="3"/><path d="M26 40 L74 40" stroke="#94a3b8" stroke-width="2"/><text x="50" y="70" text-anchor="middle" font-size="16" font-family="Verdana" fill="#457b9d" font-weight="bold">MILK</text>`,s),
+juice:s=>W(`<path d="M32 20 L68 20 L64 88 L36 88 Z" fill="#f4a261" stroke="#d97e3a" stroke-width="3"/><path d="M32 20 L68 20 L67 34 L33 34 Z" fill="#f9c74f"/><line x1="58" y1="8" x2="52" y2="30" stroke="#e63946" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="55" r="4" fill="#fff" opacity=".5"/><circle cx="54" cy="66" r="3" fill="#fff" opacity=".5"/>`,s),
+blocks:s=>W(`<rect x="18" y="52" width="30" height="30" rx="4" fill="#e63946"/><rect x="52" y="52" width="30" height="30" rx="4" fill="#2a9d8f"/><rect x="35" y="20" width="30" height="30" rx="4" fill="#f9c74f"/><text x="33" y="73" font-size="17" fill="#fff" font-family="Verdana" font-weight="bold">A</text><text x="67" y="73" font-size="17" fill="#fff" font-family="Verdana" font-weight="bold" text-anchor="middle">B</text><text x="50" y="41" font-size="17" fill="#8a6d2f" font-family="Verdana" font-weight="bold" text-anchor="middle">C</text>`,s),
+seven:s=>W(`<text x="50" y="66" text-anchor="middle" font-size="52" font-family="Verdana" font-weight="bold" fill="#e76f51">7</text><circle cx="50" cy="50" r="44" fill="none" stroke="#f4a261" stroke-width="6"/>`,s),
+family:s=>W(`<circle cx="30" cy="30" r="12" fill="#f2c9a0"/><path d="M30 42 L30 68 M30 50 L18 60 M30 50 L42 60 M30 68 L22 84 M30 68 L38 84" stroke="#457b9d" stroke-width="5" stroke-linecap="round"/><circle cx="66" cy="36" r="9" fill="#f2c9a0"/><path d="M66 45 L66 66 M66 52 L57 60 M66 52 L75 60 M66 66 L60 80 M66 66 L72 80" stroke="#e76f51" stroke-width="4.5" stroke-linecap="round"/>`,s),
+};
+function face(mood,s){
+const mouths={happy:'<path d="M32 58 Q50 76 68 58" stroke="#2d3142" stroke-width="4" fill="none" stroke-linecap="round"/>',
+sad:'<path d="M32 68 Q50 52 68 68" stroke="#2d3142" stroke-width="4" fill="none" stroke-linecap="round"/>',
+angry:'<path d="M34 66 L66 66" stroke="#2d3142" stroke-width="4" stroke-linecap="round"/><path d="M30 32 L44 38 M70 32 L56 38" stroke="#2d3142" stroke-width="4" stroke-linecap="round"/>',
+tired:'<path d="M34 64 Q50 60 66 64" stroke="#2d3142" stroke-width="4" fill="none" stroke-linecap="round"/>'};
+const colors={happy:'#f9c74f',sad:'#a8c6dd',angry:'#f08080',tired:'#cfc9e6'};
+const eyes=mood==='tired'?'<path d="M36 44 Q42 40 46 44 M54 44 Q60 40 64 44" stroke="#2d3142" stroke-width="3.5" fill="none" stroke-linecap="round"/>':'<circle cx="40" cy="42" r="4" fill="#2d3142"/><circle cx="60" cy="42" r="4" fill="#2d3142"/>';
+return W(`<circle cx="50" cy="50" r="40" fill="${colors[mood]}"/>`+eyes+mouths[mood],s);}
+function kid(action,s){
+const head='<circle cx="50" cy="20" r="11" fill="#f2c9a0"/><path d="M39 15 Q50 5 61 15 L61 12 Q50 4 39 12 Z" fill="#6b4423"/>';
+const A={
+run:head.replace('cx="50"','cx="54"')+'<path d="M54 31 L48 55" stroke="#e76f51" stroke-width="10" stroke-linecap="round"/><path d="M52 38 L36 30 M52 38 L68 46" stroke="#f2c9a0" stroke-width="6" stroke-linecap="round"/><path d="M48 55 L34 70 M48 55 L62 68 L60 80" stroke="#457b9d" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M14 78 L30 78 M70 84 L86 84" stroke="#9aa0b0" stroke-width="3" stroke-linecap="round"/>',
+sleep:'<rect x="8" y="52" width="84" height="26" rx="6" fill="#457b9d"/><rect x="8" y="44" width="84" height="14" rx="7" fill="#a8c6dd"/><circle cx="24" cy="44" r="11" fill="#f2c9a0"/><path d="M13 40 Q24 30 35 40 L35 36 Q24 28 13 36 Z" fill="#6b4423"/><path d="M20 44 L23 44 M27 44 L30 44" stroke="#2d3142" stroke-width="2.5" stroke-linecap="round"/><text x="60" y="30" font-size="16" font-family="Verdana" fill="#9aa0b0" font-weight="bold">z z z</text><rect x="8" y="78" width="6" height="12" fill="#6b4423"/><rect x="86" y="78" width="6" height="12" fill="#6b4423"/>',
+eat:head+'<path d="M50 31 L50 60" stroke="#2a9d8f" stroke-width="11" stroke-linecap="round"/><path d="M50 40 L34 46 M50 40 L64 34" stroke="#f2c9a0" stroke-width="6" stroke-linecap="round"/><circle cx="67" cy="29" r="6" fill="#e63946"/><rect x="20" y="60" width="60" height="6" rx="3" fill="#6b4423"/><rect x="26" y="66" width="5" height="18" fill="#6b4423"/><rect x="69" y="66" width="5" height="18" fill="#6b4423"/><ellipse cx="40" cy="57" rx="10" ry="3.5" fill="#f1f5f9"/>',
+read:head+'<path d="M50 31 L50 62" stroke="#6d597a" stroke-width="11" stroke-linecap="round"/><path d="M50 42 L34 50 M50 42 L66 50" stroke="#f2c9a0" stroke-width="6" stroke-linecap="round"/><path d="M32 50 Q50 44 68 50 L68 64 Q50 58 32 64 Z" fill="#e9c46a" stroke="#d9a400" stroke-width="2"/><path d="M50 47 L50 61" stroke="#d9a400" stroke-width="2"/>',
+jump:head+'<path d="M50 31 L50 52" stroke="#e63946" stroke-width="10" stroke-linecap="round"/><path d="M50 36 L32 24 M50 36 L68 24" stroke="#f2c9a0" stroke-width="6" stroke-linecap="round"/><path d="M50 52 L36 62 M50 52 L64 62" stroke="#457b9d" stroke-width="7" stroke-linecap="round"/><path d="M20 84 L80 84" stroke="#9aa0b0" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 5"/>'};
+return W(A[action],s);}
+const icons={
+ear:s=>W(`<path d="M35 40 Q35 18 55 18 Q75 18 75 40 Q75 52 64 60 Q56 66 56 76 Q56 86 46 86 Q36 86 36 74" stroke="#457b9d" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M48 42 Q48 32 56 32 Q64 32 64 41" stroke="#457b9d" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M16 30 L24 34 M14 44 L23 44 M16 58 L24 54" stroke="#e76f51" stroke-width="4" stroke-linecap="round"/>`,s),
+shh:s=>W(`<circle cx="50" cy="42" r="26" fill="#f2c9a0"/><circle cx="41" cy="38" r="3" fill="#2d3142"/><circle cx="59" cy="38" r="3" fill="#2d3142"/><ellipse cx="50" cy="52" rx="4" ry="3" fill="#c98a5b"/><rect x="46" y="46" width="8" height="34" rx="4" fill="#e8b98c"/><text x="70" y="30" font-size="15" font-family="Verdana" fill="#457b9d" font-weight="bold">shh</text>`,s),
+think:s=>W(`<circle cx="42" cy="55" r="24" fill="#f2c9a0"/><circle cx="35" cy="51" r="3" fill="#2d3142"/><circle cx="49" cy="51" r="3" fill="#2d3142"/><path d="M36 64 L48 64" stroke="#2d3142" stroke-width="2.5" stroke-linecap="round"/><circle cx="66" cy="34" r="4" fill="#cfd8ea"/><circle cx="74" cy="24" r="6" fill="#cfd8ea"/><ellipse cx="84" cy="12" rx="11" ry="9" fill="#cfd8ea"/><text x="84" y="16" font-size="11" text-anchor="middle" font-family="Verdana" fill="#457b9d" font-weight="bold">?</text>`,s),
+say:s=>W(`<circle cx="38" cy="50" r="24" fill="#f2c9a0"/><circle cx="31" cy="46" r="3" fill="#2d3142"/><circle cx="45" cy="46" r="3" fill="#2d3142"/><ellipse cx="38" cy="60" rx="7" ry="5" fill="#c0392b"/><path d="M66 40 Q78 30 88 40 M70 50 Q80 44 90 52 M68 60 Q78 56 86 64" stroke="#2a9d8f" stroke-width="4" fill="none" stroke-linecap="round"/>`,s)};
+
+/* ================= data & storage ================= */
+const store={
+get(k,fb){try{const v=localStorage.getItem('twm_'+k);return v?JSON.parse(v):fb;}catch(e){return this.mem[k]??fb;}},
+set(k,v){try{localStorage.setItem('twm_'+k,JSON.stringify(v));}catch(e){this.mem[k]=v;}},
+mem:{}};
+
+let profile=store.get('profile',{name:'Ivan',age:'7',city:'',food:'',animal:'',family:''});
+let log=store.get('log',{}); // {"w1":{"2026-07-15":{asked:8,own:5}}, ...}
+
+const blank=t=>t?`<b>${t}</b>`:'<span class="blank">&nbsp;</span>';
+
+function buildWeeks(){
+const p=profile;
+return [
+{n:1,title:'What is this?',sub:'Naming things',cls:'c1',hint:'Point at the picture. He reads the green answer.',
+ cards:[
+ {pic:ART.apple(150),q:'What is this?',a:'It is an apple.',say:'What is this?'},
+ {pic:ART.dog(150),q:'What is this?',a:'It is a dog.'},
+ {pic:ART.ball(150),q:'What is this?',a:'It is a ball.'},
+ {pic:ART.cat(150),q:'What is this?',a:'It is a cat.'},
+ {pic:ART.cup(150),q:'What is this?',a:'It is a cup.'},
+ {pic:ART.sun(150),q:'What is this?',a:'It is the sun.'},
+ {pic:ART.car(150),q:'What is this?',a:'It is a car.'},
+ {pic:ART.house(150),q:'What is this?',a:'It is a house.'},
+ {pic:ART.book(150),q:'What is this?',a:'It is a book.'}]},
+{n:2,title:'All About Me',sub:'Name, age, favourites',cls:'c2',hint:'Fill his answers in Parent setup first!',
+ cards:[
+ {pic:face('happy',150),q:'What is your name?',a:`My name is ${blank(p.name)}.`},
+ {pic:ART.seven(150),q:'How old are you?',a:`I am ${blank(p.age)} years old.`},
+ {pic:ART.house(150),q:'Where do you live?',a:`I live in ${blank(p.city)}.`},
+ {pic:ART.apple(150),q:'What is your favourite food?',a:`I like ${blank(p.food)}.`},
+ {pic:ART.dog(150),q:'What is your favourite animal?',a:`My favourite animal is ${blank(p.animal)}.`},
+ {pic:ART.family(150),q:'Who is in your family?',a:`In my family there is ${blank(p.family)}.`}]},
+{n:3,title:'You Choose!',sub:'Two choices, one answer',cls:'c3',hint:'Honour the choice right away — his words make it happen!',
+ cards:[
+ {pic2:[ART.apple(110),ART.banana(110)],q:'Do you want the apple or the banana?',a:'I want the <span class="blank">&nbsp;</span>.'},
+ {pic2:[ART.milk(110),ART.juice(110)],q:'Do you want milk or juice?',a:'I want <span class="blank">&nbsp;</span>.'},
+ {pic2:[ART.ball(110),ART.car(110)],q:'Do you want the ball or the car?',a:'I want the <span class="blank">&nbsp;</span>.'},
+ {pic2:[ART.book(110),ART.blocks(110)],q:'Do you want the book or the blocks?',a:'I want the <span class="blank">&nbsp;</span>.'},
+ {pic2:[kid('jump',110),kid('read',110)],q:'Do you want to jump or to read?',a:'I want to <span class="blank">&nbsp;</span>.'}]},
+{n:4,title:'What is happening?',sub:'Actions & feelings',cls:'c4',hint:'Faded answers now — whisper the first sound only if stuck.',
+ cards:[
+ {pic:kid('run',150),q:'What is he doing?',a:'He is r<span class="trace">unning</span>___.',full:'He is running.'},
+ {pic:kid('sleep',150),q:'What is he doing?',a:'He is s<span class="trace">leeping</span>___.',full:'He is sleeping.'},
+ {pic:kid('eat',150),q:'What is he doing?',a:'He is e<span class="trace">ating</span>___.',full:'He is eating.'},
+ {pic:face('happy',150),q:'How does she feel?',a:'She feels h<span class="trace">appy</span>___.',full:'She feels happy.'},
+ {pic:face('sad',150),q:'How does he feel?',a:'He feels s<span class="trace">ad</span>___.',full:'He feels sad.'},
+ {pic:`<div class="pictures2">${face('happy',80)}${face('sad',80)}${face('angry',80)}${face('tired',80)}</div>`,raw:true,
+  q:'How do YOU feel today?',a:'I feel <span class="blank">&nbsp;</span>.'}]},
+{n:5,title:'Real Conversations',sub:'Sentence starters & turns',cls:'c5',hint:'Accept ANY true answer. Then Ivan asks YOU back!',
+ cards:[
+ {pic:ART.sun(130),q:'How was school today?',a:'School was <span class="blank">&nbsp;</span>.',starter:'good · fun · okay · hard'},
+ {pic:ART.ball(130),q:'What did you play today?',a:'I played <span class="blank">&nbsp;</span>.'},
+ {pic:kid('jump',130),q:'What do you want to do now?',a:'I want to <span class="blank">&nbsp;</span>.'},
+ {pic:face('happy',130),q:'How do you feel today?',a:'I feel <span class="blank">&nbsp;</span>.',turn:'Now Ivan asks YOU: "How do YOU feel?"'},
+ {pic:ART.blocks(130),q:'What is your favourite game?',a:'My favourite game is <span class="blank">&nbsp;</span>.',turn:'Now Ivan asks YOU the same question back!'}]}
+];}
+
+/* ================= navigation & home ================= */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+
+function totalStars(){let t=0;for(const w in log)for(const d in log[w])t+=log[w][d].own;return t;}
+function weekStars(n){const w=log['w'+n]||{};let t=0;for(const d in w)t+=w[d].own;return t;}
+
+function renderHome(){
+document.getElementById('home-title').textContent='Talk With Me, '+ (profile.name||'Ivan') +'!';
+document.getElementById('total-stars').textContent=totalStars();
+const list=document.getElementById('week-list');list.innerHTML='';
+buildWeeks().forEach(w=>{
+const b=document.createElement('button');b.className='weektile';
+b.innerHTML=`<div class="wnum ${w.cls}">${w.n}</div><div><div class="wtitle">${w.title}</div>
+<div class="wsub">${w.sub}</div></div><div class="wstars">⭐ ${weekStars(w.n)}</div>`;
+b.onclick=()=>startWeek(w.n);list.appendChild(b);});}
+
+/* ================= setup ================= */
+function loadSetup(){['name','age','city','food','animal','family'].forEach(k=>{
+document.getElementById('set-'+k).value=profile[k]||'';});}
+function saveSetup(){['name','age','city','food','animal','family'].forEach(k=>{
+profile[k]=document.getElementById('set-'+k).value.trim();});
+store.set('profile',profile);renderHome();show('scr-home');}
+
+/* ================= session ================= */
+let sess={week:null,cards:[],i:0,own:0,asked:0};
+function startWeek(n){
+const w=buildWeeks().find(x=>x.n===n);
+sess={week:w,cards:w.cards,i:0,own:0,asked:0};
+document.getElementById('sess-title').textContent='Week '+n+' · '+w.title;
+show('scr-session');renderCard();}
+
+function renderCard(){
+const c=sess.cards[sess.i];
+const dots=document.getElementById('dots');dots.innerHTML='';
+sess.cards.forEach((_,j)=>{const d=document.createElement('div');
+d.className='pdot'+(j<sess.i?' done':j===sess.i?' now':'');dots.appendChild(d);});
+document.getElementById('card-pic').innerHTML=c.raw?c.pic:(c.pic2?`<div class="pictures2">${c.pic2.join('')}</div>`:c.pic);
+document.getElementById('card-q').textContent=c.q;
+const a=document.getElementById('card-a');a.innerHTML='';a.style.visibility='hidden';
+document.getElementById('btn-pause').style.display='block';
+document.getElementById('btn-hint').style.display='none';
+document.getElementById('judge').classList.remove('show');
+document.getElementById('pausewrap').classList.remove('show','counting');
+document.getElementById('pausemsg').textContent='';
+document.getElementById('shhicon').innerHTML=icons.shh(84);}
+
+function speakQ(){
+try{const u=new SpeechSynthesisUtterance(sess.cards[sess.i].q);
+u.rate=0.85;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+
+function startPause(){
+const wrap=document.getElementById('pausewrap');
+document.getElementById('btn-pause').style.display='none';
+wrap.classList.add('show');
+document.getElementById('pausemsg').textContent='Quiet lips… thinking time…';
+requestAnimationFrame(()=>wrap.classList.add('counting'));
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+setTimeout(revealAnswer, reduced?1200:5000);}
+
+function revealAnswer(){
+const c=sess.cards[sess.i];
+document.getElementById('pausewrap').classList.remove('show','counting');
+document.getElementById('pausemsg').textContent='';
+const a=document.getElementById('card-a');
+a.innerHTML=c.a+(c.starter?`<div style="font-size:13px;color:#6b7280;font-weight:normal;margin-top:4px;">Ideas: ${c.starter}</div>`:'')
+ +(c.turn?`<div style="font-size:14px;color:var(--blue);font-weight:normal;margin-top:6px;">🔁 ${c.turn}</div>`:'');
+a.style.visibility='visible';
+if(c.full)document.getElementById('btn-hint').style.display='block';
+document.getElementById('judge').classList.add('show');}
+
+function showHint(){
+document.getElementById('card-a').innerHTML='<b>'+sess.cards[sess.i].full+'</b>';
+document.getElementById('btn-hint').style.display='none';}
+
+function mark(own){
+sess.asked++;
+if(own){sess.own++;const sb=document.getElementById('starburst');
+sb.classList.remove('go');void sb.offsetWidth;sb.classList.add('go');}
+sess.i++;
+if(sess.i>=sess.cards.length)finishSession();else renderCard();}
+
+function endEarly(){if(sess.asked>0)saveLog();show('scr-home');renderHome();}
+
+function saveLog(){
+const key='w'+sess.week.n, day=new Date().toISOString().slice(0,10);
+if(!log[key])log[key]={};
+const prev=log[key][day]||{asked:0,own:0};
+log[key][day]={asked:prev.asked+sess.asked, own:prev.own+sess.own};
+store.set('log',log);}
+
+function finishSession(){
+saveLog();
+document.getElementById('done-stars').textContent=sess.own;
+document.getElementById('done-head').textContent= sess.own>0 ? 'Amazing talking, '+(profile.name||'Ivan')+'!' : 'Great practice!';
+document.getElementById('done-note').textContent=
+ sess.own===sess.asked?'Every single answer was his own words — celebrate big tonight!':
+ sess.own>0?'Own answers: '+sess.own+' of '+sess.asked+'. Every one is a win — the cue cards are doing their job.':
+ 'No own answers yet is okay — it means he needs the cue a little longer. Same cards tomorrow, same calm routine.';
+show('scr-done');}
+
+/* ================= chart ================= */
+function renderChart(){
+let html='<table class="chart"><tr><th>Week</th><th>Days practised</th><th>Questions</th><th>Own answers ⭐</th></tr>';
+for(let n=1;n<=5;n++){const w=log['w'+n]||{};let days=0,asked=0,own=0;
+for(const d in w){days++;asked+=w[d].asked;own+=w[d].own;}
+html+=`<tr><td><b>${n}</b></td><td>${days}</td><td>${asked}</td><td>${own}</td></tr>`;}
+html+='</table>';
+document.getElementById('chartbox').innerHTML=html;}
+
+/* ================= init ================= */
+document.getElementById('stepicon1').innerHTML=icons.ear(64);
+document.getElementById('stepicon2').innerHTML=icons.shh(64);
+document.getElementById('stepicon3').innerHTML=icons.think(64);
+document.getElementById('stepicon4').innerHTML=icons.say(64);
+loadSetup();renderHome();
+</script>
+</body>
+</html>

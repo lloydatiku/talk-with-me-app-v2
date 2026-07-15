@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="theme-color" content="#F07A5F">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;padding:0;}
+body{--bg:#FBF7F0;--card:#FFFFFF;--ink:#3A3F52;--sub:#8A8FA3;--line:#EEE7DB;--pic:#F6EFE3;
+--coral:#F07A5F;--coral-soft:#FDE8E2;--teal:#3FB8A9;--teal-soft:#E2F5F2;--gold:#F2B84B;--gold-soft:#FCF1DC;
+--plum:#9C7BB5;--plum-soft:#F0E9F6;--blue:#5B8DBE;--blue-soft:#E6EFF7;--golddark:#9A7524;
+--shadow:0 6px 18px rgba(58,63,82,.07);
+font-family:'Nunito',Verdana,sans-serif;color:var(--ink);background:var(--bg);transition:background .4s,color .4s;}
+a{color:#5B8DBE;} a:hover{color:#3FB8A9;}
+input,button{font-family:inherit;}
+input:focus{outline:none;border-color:var(--blue) !important;}
+@keyframes fadein{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+@keyframes count{from{stroke-dashoffset:0;}to{stroke-dashoffset:408;}}
+@keyframes burst{0%{transform:translate(-50%,-50%) scale(0);opacity:1;}60%{transform:translate(-50%,-50%) scale(1.7);opacity:1;}100%{transform:translate(-50%,-50%) scale(1.1);opacity:0;}}
+@keyframes fall{to{transform:translateY(108vh) rotate(560deg);opacity:.9;}}
+@keyframes pop{0%{transform:scale(.6);}70%{transform:scale(1.1);}100%{transform:scale(1);}}
+@keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important;}}
+</style>
+</helmet>
+<div style="max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;user-select:none;-webkit-tap-highlight-color:transparent">
+
+  <sc-if value="{{ burstOn }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;left:50%;top:40%;font-size:70px;pointer-events:none;z-index:70;animation:burst .8s ease forwards">⭐</div>
+  </sc-if>
+  <sc-for list="{{ confetti }}" as="c" hint-placeholder-count="0">
+    <div style="{{ c.style }}"></div>
+  </sc-for>
+
+  <!-- ============ HOME ============ -->
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;flex:1;padding:24px 18px 30px;animation:fadein .25s ease" data-screen-label="Home">
+      <div style="display:flex;align-items:center;gap:13px;margin-bottom:22px">
+        <div style="width:58px;height:58px;border-radius:50%;background:var(--coral-soft);border:3px solid var(--coral);display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',sans-serif;font-size:27px;color:var(--coral);font-weight:800;animation:floaty 3.5s ease-in-out infinite">{{ initial }}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-family:'Baloo 2',sans-serif;font-size:27px;font-weight:800;line-height:1.1">Hi, {{ childName }}!</div>
+          <div style="font-size:13px;color:var(--sub);font-weight:700;margin-top:2px">10 minutes a day · little words, big wins</div>
+        </div>
+        <div style="background:var(--gold-soft);border:2px solid var(--gold);border-radius:999px;padding:7px 13px;font-weight:800;font-size:15px;color:var(--golddark);white-space:nowrap">⭐ {{ totalStars }}</div>
+      </div>
+
+      <sc-for list="{{ weeks }}" as="w" hint-placeholder-count="5">
+        <button onClick="{{ w.open }}" style="display:flex;align-items:center;gap:14px;width:100%;border:none;background:var(--card);border-radius:22px;padding:14px 16px;margin-bottom:12px;cursor:pointer;text-align:left;box-shadow:var(--shadow);transition:transform .1s" style-active="transform:scale(.97)">
+          <div style="{{ w.numStyle }}">{{ w.n }}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:700;color:var(--ink)">{{ w.title }}</div>
+            <div style="font-size:12.5px;color:var(--sub);font-weight:700">{{ w.sub }}</div>
+          </div>
+          <div style="font-size:14px;color:var(--golddark);font-weight:800;white-space:nowrap">⭐ {{ w.stars }}</div>
+        </button>
+      </sc-for>
+
+      <div style="display:flex;gap:10px;margin:8px 0 16px;justify-content:center">
+        <sc-for list="{{ badges }}" as="b" hint-placeholder-count="4">
+          <div style="{{ b.style }}" title="{{ b.hint }}">
+            <div style="font-size:24px;line-height:1">{{ b.icon }}</div>
+            <div style="font-size:10px;font-weight:800;margin-top:3px">{{ b.label }}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <button onClick="{{ goSteps }}" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:none;border-radius:20px;padding:15px;font-size:17px;font-weight:800;cursor:pointer;background:var(--blue-soft);color:var(--blue);margin-bottom:10px;transition:transform .1s" style-active="transform:scale(.97)">🗣️ My Talking Steps</button>
+      <button onClick="{{ goChart }}" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:none;border-radius:20px;padding:15px;font-size:17px;font-weight:800;cursor:pointer;background:var(--gold-soft);color:var(--golddark);margin-bottom:10px;transition:transform .1s" style-active="transform:scale(.97)">⭐ Star Chart</button>
+      <button onClick="{{ goSetup }}" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:none;border-radius:20px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;background:transparent;color:var(--sub);border:2px dashed var(--line)">⚙️ Parent setup — answers &amp; how-to</button>
+
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button onClick="{{ toggleSound }}" style="flex:1;border:none;border-radius:999px;padding:10px;font-size:13px;font-weight:800;cursor:pointer;background:var(--card);color:var(--sub);box-shadow:var(--shadow)">{{ soundLabel }}</button>
+        <button onClick="{{ toggleQuiet }}" style="flex:1;border:none;border-radius:999px;padding:10px;font-size:13px;font-weight:800;cursor:pointer;background:var(--card);color:var(--sub);box-shadow:var(--shadow)">{{ quietLabel }}</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ============ TALKING STEPS ============ -->
+  <sc-if value="{{ isSteps }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;flex:1;padding:22px 18px 30px;animation:fadein .25s ease" data-screen-label="Talking Steps">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+        <button onClick="{{ goHome }}" style="border:none;background:var(--card);color:var(--blue);font-size:24px;font-weight:800;width:46px;height:46px;border-radius:16px;cursor:pointer;box-shadow:var(--shadow)">‹</button>
+        <div style="font-family:'Baloo 2',sans-serif;font-size:23px;font-weight:800">My Talking Steps</div>
+      </div>
+      <sc-for list="{{ steps }}" as="s" hint-placeholder-count="4">
+        <div style="display:flex;align-items:center;gap:15px;background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)">
+          <div style="{{ s.numStyle }}">{{ s.n }}</div>
+          <div style="flex:0 0 auto">{{ s.iconEl }}</div>
+          <div style="flex:1">
+            <div style="font-size:17.5px;font-weight:800;line-height:1.25">{{ s.text }}</div>
+            <div style="font-size:12.5px;color:var(--sub);font-weight:700;margin-top:2px">{{ s.hint }}</div>
+          </div>
+        </div>
+      </sc-for>
+      <button onClick="{{ goHome }}" style="width:100%;border:none;border-radius:20px;padding:16px;font-size:18px;font-weight:800;cursor:pointer;background:var(--coral);color:#fff;margin-top:8px;transition:transform .1s" style-active="transform:scale(.97)">Ready to talk! 🎉</button>
+    </div>
+  </sc-if>
+
+  <!-- ============ PARENT SETUP ============ -->
+  <sc-if value="{{ isSetup }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;flex:1;padding:22px 18px 30px;animation:fadein .25s ease" data-screen-label="Parent setup">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <button onClick="{{ goHome }}" style="border:none;background:var(--card);color:var(--blue);font-size:24px;font-weight:800;width:46px;height:46px;border-radius:16px;cursor:pointer;box-shadow:var(--shadow)">‹</button>
+        <div style="font-family:'Baloo 2',sans-serif;font-size:23px;font-weight:800">Parent setup</div>
+      </div>
+      <div style="background:var(--gold-soft);border-radius:16px;padding:13px 15px;font-size:13px;line-height:1.55;margin-bottom:6px"><b>The routine for every card:</b> tap 🔊 to ask (or read it aloud yourself) → put a finger to <i>your</i> lips → tap <b>Quiet lips</b> (a 5-second ring counts down — say nothing!) → the answer cue appears → your child answers → tap <b>⭐ My own answer</b> or <b>I had help</b>. Celebrate every own answer out loud, then reply like a real conversation. Never scold an echo — just run the pause again.</div>
+
+      <sc-for list="{{ fields }}" as="f" hint-placeholder-count="7">
+        <div style="margin-top:12px">
+          <div style="font-size:13px;font-weight:800;margin-bottom:5px">{{ f.label }}</div>
+          <input type="text" value="{{ f.value }}" onChange="{{ f.onChange }}" placeholder="{{ f.ph }}" style="width:100%;box-sizing:border-box;border:3px solid var(--line);border-radius:15px;padding:12px 14px;font-size:16px;font-weight:600;background:var(--card);color:var(--ink)">
+        </div>
+      </sc-for>
+
+      <button onClick="{{ saveSetup }}" style="width:100%;border:none;border-radius:20px;padding:16px;font-size:18px;font-weight:800;cursor:pointer;background:var(--teal);color:#fff;margin-top:18px;transition:transform .1s" style-active="transform:scale(.97)">Save</button>
+      <div style="background:var(--blue-soft);border-radius:16px;padding:13px 15px;font-size:12.5px;line-height:1.55;margin-top:14px;color:var(--ink)">These answers appear on the "All About Me" cards so your child reads <i>true</i> sentences about themselves. This app supports — but doesn't replace — a speech-language therapist.</div>
+    </div>
+  </sc-if>
+
+  <!-- ============ SESSION ============ -->
+  <sc-if value="{{ isSession }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;flex:1;padding:20px 16px 28px;animation:fadein .25s ease" data-screen-label="Practice session">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <button onClick="{{ endEarly }}" style="border:none;background:var(--card);color:var(--blue);font-size:24px;font-weight:800;width:46px;height:46px;border-radius:16px;cursor:pointer;box-shadow:var(--shadow)">‹</button>
+        <div style="font-family:'Baloo 2',sans-serif;font-size:20px;font-weight:800">{{ sessTitle }}</div>
+      </div>
+      <div style="display:flex;gap:7px;justify-content:center;margin-bottom:14px">
+        <sc-for list="{{ dots }}" as="d" hint-placeholder-count="6">
+          <div style="{{ d.style }}"></div>
+        </sc-for>
+      </div>
+      <div style="background:var(--card);border-radius:28px;padding:22px 18px;text-align:center;box-shadow:var(--shadow)">
+        <div style="display:inline-flex;align-items:center;justify-content:center;background:var(--pic);border-radius:32px;padding:14px 20px;min-width:170px;min-height:120px">{{ picEl }}</div>
+        <div style="margin-top:14px"><span style="display:inline-block;background:var(--blue-soft);color:var(--blue);font-family:'Baloo 2',sans-serif;font-size:21px;font-weight:700;border-radius:18px;padding:10px 18px;line-height:1.3">{{ question }}</span></div>
+        <div style="margin-top:10px"><button onClick="{{ speakNow }}" style="border:none;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 18px;font-size:14px;color:var(--blue);font-weight:800;cursor:pointer">🔊 Ask the question</button></div>
+
+        <sc-if value="{{ pauseOn }}" hint-placeholder-val="{{ false }}">
+          <div style="position:relative;width:150px;height:150px;margin:16px auto 0">
+            <svg viewBox="0 0 150 150" style="position:absolute;inset:0;transform:rotate(-90deg)">
+              <circle cx="75" cy="75" r="65" style="fill:none;stroke:var(--line);stroke-width:10"></circle>
+              <circle cx="75" cy="75" r="65" style="{{ ringStyle }}"></circle>
+            </svg>
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">{{ shhEl }}</div>
+          </div>
+          <div style="font-size:15px;color:var(--blue);font-weight:800;margin-top:10px">Quiet lips… thinking time…</div>
+        </sc-if>
+
+        <sc-if value="{{ answerOn }}" hint-placeholder-val="{{ false }}">
+          <div style="font-family:'Baloo 2',sans-serif;font-size:26px;font-weight:700;color:var(--teal);margin-top:16px;line-height:1.35">{{ answerEl }}</div>
+        </sc-if>
+
+        <sc-if value="{{ pauseBtnOn }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ startPause }}" style="display:block;width:100%;border:none;border-radius:20px;padding:16px;font-size:18px;font-weight:800;cursor:pointer;background:var(--teal);color:#fff;margin-top:14px;transition:transform .1s" style-active="transform:scale(.97)">🤫 Quiet lips… wait!</button>
+        </sc-if>
+        <sc-if value="{{ hintOn }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ showHint }}" style="display:block;width:100%;border:none;border-radius:20px;padding:13px;font-size:15px;font-weight:800;cursor:pointer;background:var(--blue-soft);color:var(--blue);margin-top:12px">Show the whole answer</button>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ judgeOn }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;gap:10px;margin-top:14px">
+          <button onClick="{{ markOwn }}" style="flex:1.2;border:none;border-radius:20px;padding:15px 8px;font-size:16px;font-weight:800;cursor:pointer;background:var(--teal);color:#fff;transition:transform .1s" style-active="transform:scale(.96)">⭐ My own answer!</button>
+          <button onClick="{{ markHelp }}" style="flex:1;border:none;border-radius:20px;padding:15px 8px;font-size:15px;font-weight:800;cursor:pointer;background:var(--blue-soft);color:var(--blue)">I had help</button>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- ============ DONE ============ -->
+  <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;flex:1;padding:22px 18px 30px;text-align:center;justify-content:center;animation:fadein .25s ease" data-screen-label="Session done">
+      <div style="font-size:64px;animation:pop .5s ease">🏆</div>
+      <div style="font-family:'Baloo 2',sans-serif;font-size:30px;font-weight:800;color:var(--coral);margin-top:10px">{{ doneHead }}</div>
+      <div style="font-size:19px;font-weight:700;margin-top:10px">You earned <b>{{ doneStars }} ⭐</b> today!</div>
+      <div style="font-size:13.5px;color:var(--sub);font-weight:700;margin-top:10px;line-height:1.5">{{ doneNote }}</div>
+      <button onClick="{{ goHomeFromDone }}" style="width:100%;border:none;border-radius:20px;padding:16px;font-size:18px;font-weight:800;cursor:pointer;background:var(--coral);color:#fff;margin-top:22px;transition:transform .1s" style-active="transform:scale(.97)">Back home</button>
+    </div>
+  </sc-if>
+
+  <!-- ============ STAR CHART ============ -->
+  <sc-if value="{{ isChart }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;flex:1;padding:22px 18px 30px;animation:fadein .25s ease" data-screen-label="Star chart">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <button onClick="{{ goHome }}" style="border:none;background:var(--card);color:var(--blue);font-size:24px;font-weight:800;width:46px;height:46px;border-radius:16px;cursor:pointer;box-shadow:var(--shadow)">‹</button>
+        <div style="font-family:'Baloo 2',sans-serif;font-size:23px;font-weight:800">Star Chart</div>
+      </div>
+      <sc-for list="{{ chartRows }}" as="r" hint-placeholder-count="5">
+        <div style="display:flex;align-items:center;gap:13px;background:var(--card);border-radius:20px;padding:13px 16px;margin-bottom:10px;box-shadow:var(--shadow)">
+          <div style="{{ r.numStyle }}">{{ r.n }}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:15px;font-weight:800">{{ r.title }}</div>
+            <div style="font-size:12px;color:var(--sub);font-weight:700">{{ r.detail }}</div>
+          </div>
+          <div style="font-size:15px;font-weight:800;color:var(--golddark);white-space:nowrap">⭐ {{ r.own }}</div>
+        </div>
+      </sc-for>
+      <div style="background:var(--blue-soft);border-radius:16px;padding:13px 15px;font-size:12.5px;line-height:1.55;margin-top:8px"><b>Reading the chart:</b> stars are answers in your child's own words. Watching them climb week by week is your proof it's working — and great to show a speech therapist.</div>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:430,&quot;height&quot;:900},&quot;pauseSeconds&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:5,&quot;min&quot;:3,&quot;max&quot;:10,&quot;step&quot;:1,&quot;unit&quot;:&quot;s&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Practice&quot;},&quot;autoRead&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Practice&quot;},&quot;celebrations&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Practice&quot;}}">
+class Component extends DCLogic {
+  state = this.initState();
+
+  initState() {
+    return {
+      screen: 'home',
+      profile: this.stGet('profile', {name:'Ivan',age:'7',city:'',food:'',animal:'',colour:'',family:''}),
+      log: this.stGet('log', {}),
+      prefs: this.stGet('prefs', {sound:true, quiet:false}),
+      draft: {},
+      sess: null, i: 0, own: 0, asked: 0,
+      phase: 'ask', hinted: false,
+      burst: false, confetti: []
+    };
+  }
+
+  stGet(k, fb){ try{ const v = localStorage.getItem('twm_'+k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
+  stSet(k, v){ try{ localStorage.setItem('twm_'+k, JSON.stringify(v)); }catch(e){} }
+
+  componentDidMount(){ this.applyTheme(); }
+  componentWillUnmount(){ clearTimeout(this._t); clearTimeout(this._b); clearTimeout(this._c); try{speechSynthesis.cancel();}catch(e){} }
+
+  applyTheme(){
+    const q = this.state.prefs.quiet, b = document.body.style;
+    const day = {bg:'#FBF7F0',card:'#FFFFFF',ink:'#3A3F52',sub:'#8A8FA3',line:'#EEE7DB',pic:'#F6EFE3',
+      coral:'#F07A5F','coral-soft':'#FDE8E2',teal:'#3FB8A9','teal-soft':'#E2F5F2',gold:'#F2B84B','gold-soft':'#FCF1DC',
+      plum:'#9C7BB5','plum-soft':'#F0E9F6',blue:'#5B8DBE','blue-soft':'#E6EFF7',golddark:'#9A7524',
+      shadow:'0 6px 18px rgba(58,63,82,.07)'};
+    const night = {bg:'#22242E',card:'#2C2F3C',ink:'#E9E7E0',sub:'#9BA0B4',line:'#3B3F52',pic:'#343849',
+      coral:'#D98874',teal:'#55A99C','teal-soft':'#2C3B41',gold:'#D0A45F','gold-soft':'#3A3527',
+      plum:'#96809F','plum-soft':'#35303F',blue:'#7A9BC0','blue-soft':'#2C3442','coral-soft':'#3D2F30',golddark:'#D9B36A',
+      shadow:'0 6px 18px rgba(0,0,0,.25)'};
+    const t = q ? night : day;
+    for (const k in t) b.setProperty('--'+k, t[k]);
+    document.body.style.background = t.bg;
+  }
+
+  /* ---------- audio ---------- */
+  ac(){ if(!this._ac){ try{ this._ac = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return this._ac; }
+  tone(f, when, dur, vol, type){
+    const c = this.ac(); if(!c) return;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type||'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, c.currentTime+when);
+    g.gain.linearRampToValueAtTime(vol||.12, c.currentTime+when+.02);
+    g.gain.exponentialRampToValueAtTime(.001, c.currentTime+when+dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(c.currentTime+when); o.stop(c.currentTime+when+dur+.05);
+  }
+  sfx(name){
+    if(!this.state.prefs.sound) return;
+    if(name==='tap') this.tone(520,0,.09,.08,'triangle');
+    if(name==='star'){ this.tone(660,0,.14,.12,'triangle'); this.tone(988,.1,.22,.12,'triangle'); }
+    if(name==='reveal'){ this.tone(440,0,.12,.07,'sine'); this.tone(554,.08,.16,.07,'sine'); }
+    if(name==='fanfare'){ [523,659,784,1047].forEach((f,i)=>this.tone(f,i*.13,.3,.13,'triangle')); this.tone(1319,.55,.5,.1,'triangle'); }
+  }
+  speak(text){
+    if(!this.state.prefs.sound) return;
+    try{
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = .88; u.pitch = 1.12;
+      const vs = speechSynthesis.getVoices().filter(v=>v.lang && v.lang.slice(0,2)==='en');
+      const pick = vs.find(v=>/female|samantha|karen|zira|libby|sonia|aria/i.test(v.name)) || vs[0];
+      if(pick) u.voice = pick;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* ---------- SVG art ---------- */
+  W(inner, s){
+    const SOFT = {'#e63946':'#EF6A6A','#f9c74f':'#FFD166','#457b9d':'#5B8DBE','#2f5d80':'#4A76A3','#2a9d8f':'#3FB8A9','#e76f51':'#F07A5F','#2d3142':'#3A3F52','#6b4423':'#8C6239','#c68642':'#D19A66','#8a5a2a':'#A9793F','#b02a35':'#D65A5A','#d9a400':'#E2B23A','#8a6d2f':'#9A7524','#e9c46a':'#F2CE7B','#6d597a':'#8B7793','#f08080':'#F49E9E','#cfc9e6':'#DCD6EE','#a8c6dd':'#BBD4E6','#9b8c98':'#AFA1AC','#f3b0c3':'#F7C4D3','#57a639':'#7BC067','#f2c9a0':'#F5D3AE','#c98a5b':'#D6976B','#e8b98c':'#EFC79E','#c0392b':'#D9655B','#94a3b8':'#A8B4C6','#f1f5f9':'#F4F7FA','#9aa0b0':'#AAB0BF','#cfe8ff':'#D9EDFF','#cfd8ea':'#DCE3F0','#f2e2ce':'#F6EAD9','#5a4500':'#6E5713','#f4a261':'#F4A259'};
+    for(const k in SOFT) inner = inner.split(k).join(SOFT[k]);
+    return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="display:block">${inner}</svg>`;
+  }
+  art(name, s){
+    const W = (i)=>this.W(i,s);
+    const A = {
+      apple:()=>W(`<path d="M50 30 C30 15 12 30 12 52 C12 75 30 92 50 92 C70 92 88 75 88 52 C88 30 70 15 50 30Z" fill="#e63946"/><path d="M50 28 C50 18 55 12 62 10" stroke="#6b4423" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="66" cy="18" rx="10" ry="6" fill="#57a639" transform="rotate(-25 66 18)"/><ellipse cx="34" cy="45" rx="7" ry="12" fill="#fff" opacity=".3"/>`),
+      banana:()=>W(`<path d="M18 30 C15 60 35 85 70 85 C80 85 88 80 90 74 C88 78 78 79 70 78 C42 74 26 52 26 30 Z" fill="#f9c74f" stroke="#d9a400" stroke-width="3"/><rect x="14" y="24" width="10" height="12" rx="3" fill="#8a6d2f"/><rect x="86" y="72" width="9" height="9" rx="3" fill="#6b4423"/>`),
+      dog:()=>W(`<ellipse cx="50" cy="66" rx="30" ry="24" fill="#c68642"/><circle cx="50" cy="38" r="22" fill="#c68642"/><ellipse cx="31" cy="26" rx="8" ry="14" fill="#8a5a2a" transform="rotate(-20 31 26)"/><ellipse cx="69" cy="26" rx="8" ry="14" fill="#8a5a2a" transform="rotate(20 69 26)"/><circle cx="42" cy="36" r="3.5" fill="#2d3142"/><circle cx="58" cy="36" r="3.5" fill="#2d3142"/><ellipse cx="50" cy="46" rx="9" ry="7" fill="#f2e2ce"/><ellipse cx="50" cy="44" rx="4" ry="3" fill="#2d3142"/><path d="M50 47 L50 51 M46 53 Q50 56 54 53" stroke="#2d3142" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M78 60 Q92 52 88 42" stroke="#c68642" stroke-width="8" fill="none" stroke-linecap="round"/>`),
+      cat:()=>W(`<ellipse cx="50" cy="68" rx="27" ry="22" fill="#9b8c98"/><circle cx="50" cy="38" r="21" fill="#9b8c98"/><path d="M32 26 L28 8 L44 20 Z" fill="#9b8c98"/><path d="M68 26 L72 8 L56 20 Z" fill="#9b8c98"/><path d="M34 24 L32 14 L41 20 Z" fill="#f3b0c3"/><path d="M66 24 L68 14 L59 20 Z" fill="#f3b0c3"/><circle cx="42" cy="36" r="3.5" fill="#2d3142"/><circle cx="58" cy="36" r="3.5" fill="#2d3142"/><path d="M47 45 L53 45 L50 49 Z" fill="#f3b0c3"/><path d="M50 49 L50 52 M45 54 Q50 58 55 54" stroke="#2d3142" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M30 44 L14 40 M30 48 L14 50 M70 44 L86 40 M70 48 L86 50" stroke="#2d3142" stroke-width="1.6"/><path d="M76 62 Q94 58 90 44" stroke="#9b8c98" stroke-width="7" fill="none" stroke-linecap="round"/>`),
+      ball:()=>W(`<circle cx="50" cy="50" r="38" fill="#e63946" stroke="#b02a35" stroke-width="3"/><path d="M50 31 L55.5 44.5 L70 44.5 L58.5 53.5 L63 68 L50 59.5 L37 68 L41.5 53.5 L30 44.5 L44.5 44.5 Z" fill="#f9c74f"/><ellipse cx="35" cy="33" rx="9" ry="5" fill="#fff" opacity=".45" transform="rotate(-30 35 33)"/>`),
+      cup:()=>W(`<path d="M25 25 L75 25 L70 85 L30 85 Z" fill="#457b9d"/><path d="M75 32 Q92 34 90 48 Q88 62 70 60" stroke="#457b9d" stroke-width="7" fill="none"/><rect x="25" y="25" width="50" height="10" fill="#2f5d80"/><ellipse cx="50" cy="25" rx="25" ry="6" fill="#a8c6dd"/>`),
+      sun:()=>{let r='';for(let a=0;a<12;a++){const x=50+44*Math.cos(a*Math.PI/6),y=50+44*Math.sin(a*Math.PI/6);r+=`<line x1="50" y1="50" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#f4a261" stroke-width="5" stroke-linecap="round"/>`;}
+        return W(r+`<circle cx="50" cy="50" r="26" fill="#f9c74f" stroke="#f4a261" stroke-width="3"/><circle cx="43" cy="46" r="3" fill="#2d3142"/><circle cx="57" cy="46" r="3" fill="#2d3142"/><path d="M42 56 Q50 63 58 56" stroke="#2d3142" stroke-width="2.5" fill="none" stroke-linecap="round"/>`);},
+      car:()=>W(`<path d="M14 62 L18 46 Q20 40 27 40 L40 40 L48 28 Q50 25 54 25 L68 25 Q72 25 74 29 L80 40 Q88 42 88 50 L88 62 Z" fill="#2a9d8f"/><rect x="52" y="30" width="16" height="10" rx="2" fill="#cfe8ff"/><circle cx="30" cy="64" r="10" fill="#2d3142"/><circle cx="30" cy="64" r="4" fill="#9aa0b0"/><circle cx="72" cy="64" r="10" fill="#2d3142"/><circle cx="72" cy="64" r="4" fill="#9aa0b0"/>`),
+      house:()=>W(`<rect x="22" y="45" width="56" height="42" fill="#f4a261"/><path d="M14 47 L50 16 L86 47 Z" fill="#e63946"/><rect x="44" y="62" width="14" height="25" fill="#6b4423"/><rect x="28" y="52" width="12" height="12" fill="#cfe8ff" stroke="#2d3142" stroke-width="2"/><rect x="62" y="52" width="12" height="12" fill="#cfe8ff" stroke="#2d3142" stroke-width="2"/>`),
+      book:()=>W(`<path d="M50 25 Q30 15 12 22 L12 78 Q30 71 50 80 Q70 71 88 78 L88 22 Q70 15 50 25 Z" fill="#457b9d"/><path d="M50 25 L50 80" stroke="#2f5d80" stroke-width="3"/><path d="M20 32 L42 28 M20 42 L42 38 M20 52 L42 48 M58 28 L80 32 M58 38 L80 42 M58 48 L80 52" stroke="#cfe8ff" stroke-width="2.5" stroke-linecap="round"/>`),
+      milk:()=>W(`<path d="M35 12 L65 12 L65 24 L74 40 L74 86 Q74 90 70 90 L30 90 Q26 90 26 86 L26 40 L35 24 Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="3"/><path d="M26 40 L74 40" stroke="#94a3b8" stroke-width="2"/><text x="50" y="70" text-anchor="middle" font-size="16" font-family="Verdana" fill="#457b9d" font-weight="bold">MILK</text>`),
+      juice:()=>W(`<path d="M32 20 L68 20 L64 88 L36 88 Z" fill="#f4a261" stroke="#d9a400" stroke-width="3"/><path d="M32 20 L68 20 L67 34 L33 34 Z" fill="#f9c74f"/><line x1="58" y1="8" x2="52" y2="30" stroke="#e63946" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="55" r="4" fill="#fff" opacity=".5"/><circle cx="54" cy="66" r="3" fill="#fff" opacity=".5"/>`),
+      blocks:()=>W(`<rect x="18" y="52" width="30" height="30" rx="6" fill="#e63946"/><rect x="52" y="52" width="30" height="30" rx="6" fill="#2a9d8f"/><rect x="35" y="20" width="30" height="30" rx="6" fill="#f9c74f"/><text x="33" y="73" font-size="17" fill="#fff" font-family="Verdana" font-weight="bold">A</text><text x="67" y="73" font-size="17" fill="#fff" font-family="Verdana" font-weight="bold" text-anchor="middle">B</text><text x="50" y="41" font-size="17" fill="#8a6d2f" font-family="Verdana" font-weight="bold" text-anchor="middle">C</text>`),
+      seven:()=>W(`<circle cx="50" cy="50" r="44" fill="none" stroke="#f4a261" stroke-width="6"/><text x="50" y="66" text-anchor="middle" font-size="52" font-family="Verdana" font-weight="bold" fill="#e76f51">7</text>`),
+      family:()=>W(`<circle cx="30" cy="30" r="12" fill="#f2c9a0"/><path d="M30 42 L30 68 M30 50 L18 60 M30 50 L42 60 M30 68 L22 84 M30 68 L38 84" stroke="#457b9d" stroke-width="5" stroke-linecap="round"/><circle cx="66" cy="36" r="9" fill="#f2c9a0"/><path d="M66 45 L66 66 M66 52 L57 60 M66 52 L75 60 M66 66 L60 80 M66 66 L72 80" stroke="#e76f51" stroke-width="4.5" stroke-linecap="round"/>`)
+    };
+    return A[name]();
+  }
+  face(mood, s){
+    const mouths = {happy:'<path d="M32 58 Q50 76 68 58" stroke="#2d3142" stroke-width="4" fill="none" stroke-linecap="round"/>',
+      sad:'<path d="M32 68 Q50 52 68 68" stroke="#2d3142" stroke-width="4" fill="none" stroke-linecap="round"/>',
+      angry:'<path d="M34 66 L66 66" stroke="#2d3142" stroke-width="4" stroke-linecap="round"/><path d="M30 32 L44 38 M70 32 L56 38" stroke="#2d3142" stroke-width="4" stroke-linecap="round"/>',
+      tired:'<path d="M34 64 Q50 60 66 64" stroke="#2d3142" stroke-width="4" fill="none" stroke-linecap="round"/>'};
+    const colors = {happy:'#f9c74f',sad:'#a8c6dd',angry:'#f08080',tired:'#cfc9e6'};
+    const eyes = mood==='tired' ? '<path d="M36 44 Q42 40 46 44 M54 44 Q60 40 64 44" stroke="#2d3142" stroke-width="3.5" fill="none" stroke-linecap="round"/>' : '<circle cx="40" cy="42" r="4" fill="#2d3142"/><circle cx="60" cy="42" r="4" fill="#2d3142"/>';
+    return this.W(`<circle cx="50" cy="50" r="40" fill="${colors[mood]}"/>`+eyes+mouths[mood], s);
+  }
+  kid(action, s){
+    const head = '<circle cx="50" cy="20" r="11" fill="#f2c9a0"/><path d="M39 15 Q50 5 61 15 L61 12 Q50 4 39 12 Z" fill="#6b4423"/>';
+    const A = {
+      run: head.replace('cx="50"','cx="54"')+'<path d="M54 31 L48 55" stroke="#e76f51" stroke-width="10" stroke-linecap="round"/><path d="M52 38 L36 30 M52 38 L68 46" stroke="#f2c9a0" stroke-width="6" stroke-linecap="round"/><path d="M48 55 L34 70 M48 55 L62 68 L60 80" stroke="#457b9d" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M14 78 L30 78 M70 84 L86 84" stroke="#9aa0b0" stroke-width="3" stroke-linecap="round"/>',
+      sleep: '<rect x="8" y="52" width="84" height="26" rx="6" fill="#457b9d"/><rect x="8" y="44" width="84" height="14" rx="7" fill="#a8c6dd"/><circle cx="24" cy="44" r="11" fill="#f2c9a0"/><path d="M13 40 Q24 30 35 40 L35 36 Q24 28 13 36 Z" fill="#6b4423"/><path d="M20 44 L23 44 M27 44 L30 44" stroke="#2d3142" stroke-width="2.5" stroke-linecap="round"/><text x="60" y="30" font-size="16" font-family="Verdana" fill="#9aa0b0" font-weight="bold">z z z</text><rect x="8" y="78" width="6" height="12" fill="#6b4423"/><rect x="86" y="78" width="6" height="12" fill="#6b4423"/>',
+      eat: head+'<path d="M50 31 L50 60" stroke="#2a9d8f" stroke-width="11" stroke-linecap="round"/><path d="M50 40 L34 46 M50 40 L64 34" stroke="#f2c9a0" stroke-width="6" stroke-linecap="round"/><circle cx="67" cy="29" r="6" fill="#e63946"/><rect x="20" y="60" width="60" height="6" rx="3" fill="#6b4423"/><rect x="26" y="66" width="5" height="18" fill="#6b4423"/><rect x="69" y="66" width="5" height="18" fill="#6b4423"/><ellipse cx="40" cy="57" rx="10" ry="3.5" fill="#f1f5f9"/>',
+      read: head+'<path d="M50 31 L50 62" stroke="#6d597a" stroke-width="11" stroke-linecap="round"/><path d="M50 42 L34 50 M50 42 L66 50" stroke="#f2c9a0" stroke-width="6" stroke-linecap="round"/><path d="M32 50 Q50 44 68 50 L68 64 Q50 58 32 64 Z" fill="#e9c46a" stroke="#d9a400" stroke-width="2"/><path d="M50 47 L50 61" stroke="#d9a400" stroke-width="2"/>',
+      jump: head+'<path d="M50 31 L50 52" stroke="#e63946" stroke-width="10" stroke-linecap="round"/><path d="M50 36 L32 24 M50 36 L68 24" stroke="#f2c9a0" stroke-width="6" stroke-linecap="round"/><path d="M50 52 L36 62 M50 52 L64 62" stroke="#457b9d" stroke-width="7" stroke-linecap="round"/><path d="M20 84 L80 84" stroke="#9aa0b0" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 5"/>'
+    };
+    return this.W(A[action], s);
+  }
+  icon(name, s){
+    const I = {
+      ear: `<path d="M35 40 Q35 18 55 18 Q75 18 75 40 Q75 52 64 60 Q56 66 56 76 Q56 86 46 86 Q36 86 36 74" stroke="#457b9d" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M48 42 Q48 32 56 32 Q64 32 64 41" stroke="#457b9d" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M16 30 L24 34 M14 44 L23 44 M16 58 L24 54" stroke="#e76f51" stroke-width="4" stroke-linecap="round"/>`,
+      shh: `<circle cx="50" cy="42" r="26" fill="#f2c9a0"/><circle cx="41" cy="38" r="3" fill="#2d3142"/><circle cx="59" cy="38" r="3" fill="#2d3142"/><ellipse cx="50" cy="52" rx="4" ry="3" fill="#c98a5b"/><rect x="46" y="46" width="8" height="34" rx="4" fill="#e8b98c"/><text x="70" y="30" font-size="15" font-family="Verdana" fill="#457b9d" font-weight="bold">shh</text>`,
+      think: `<circle cx="42" cy="55" r="24" fill="#f2c9a0"/><circle cx="35" cy="51" r="3" fill="#2d3142"/><circle cx="49" cy="51" r="3" fill="#2d3142"/><path d="M36 64 L48 64" stroke="#2d3142" stroke-width="2.5" stroke-linecap="round"/><circle cx="66" cy="34" r="4" fill="#cfd8ea"/><circle cx="74" cy="24" r="6" fill="#cfd8ea"/><ellipse cx="84" cy="12" rx="11" ry="9" fill="#cfd8ea"/><text x="84" y="16" font-size="11" text-anchor="middle" font-family="Verdana" fill="#457b9d" font-weight="bold">?</text>`,
+      say: `<circle cx="38" cy="50" r="24" fill="#f2c9a0"/><circle cx="31" cy="46" r="3" fill="#2d3142"/><circle cx="45" cy="46" r="3" fill="#2d3142"/><ellipse cx="38" cy="60" rx="7" ry="5" fill="#c0392b"/><path d="M66 40 Q78 30 88 40 M70 50 Q80 44 90 52 M68 60 Q78 56 86 64" stroke="#2a9d8f" stroke-width="4" fill="none" stroke-linecap="round"/>`
+    };
+    return this.W(I[name], s);
+  }
+  svgEl(html){ return React.createElement('div', {style:{display:'flex'}, dangerouslySetInnerHTML:{__html: html}}); }
+
+  /* ---------- content ---------- */
+  blank(t){ return t ? `<b>${t}</b>` : '<span style="display:inline-block;border-bottom:3px solid currentColor;min-width:80px">&nbsp;</span>'; }
+  trace(first, rest){ return `${first}<span style="color:#C3CBDD;font-style:italic">${rest}</span>___`; }
+  pics2(a, b){ return `<div style="display:flex;gap:12px;align-items:center">${a}${b}</div>`; }
+
+  buildWeeks(){
+    const p = this.state.profile, B = (t)=>this.blank(t), A = (n,s)=>this.art(n,s);
+    return [
+      {n:1, title:'What is this?', sub:'Naming things', color:'var(--coral)', cards:[
+        {pic:A('apple',140), q:'What is this?', a:'It is an apple.'},
+        {pic:A('dog',140), q:'What is this?', a:'It is a dog.'},
+        {pic:A('ball',140), q:'What is this?', a:'It is a ball.'},
+        {pic:A('cat',140), q:'What is this?', a:'It is a cat.'},
+        {pic:A('cup',140), q:'What is this?', a:'It is a cup.'},
+        {pic:A('sun',140), q:'What is this?', a:'It is the sun.'},
+        {pic:A('car',140), q:'What is this?', a:'It is a car.'},
+        {pic:A('house',140), q:'What is this?', a:'It is a house.'},
+        {pic:A('book',140), q:'What is this?', a:'It is a book.'}]},
+      {n:2, title:'All About Me', sub:'Name, age, favourites', color:'var(--teal)', cards:[
+        {pic:this.face('happy',140), q:'What is your name?', a:`My name is ${B(p.name)}.`},
+        {pic:A('seven',140), q:'How old are you?', a:`I am ${B(p.age)} years old.`},
+        {pic:A('house',140), q:'Where do you live?', a:`I live in ${B(p.city)}.`},
+        {pic:A('apple',140), q:'What is your favourite food?', a:`I like ${B(p.food)}.`},
+        {pic:A('dog',140), q:'What is your favourite animal?', a:`My favourite animal is ${B(p.animal)}.`},
+        {pic:A('blocks',140), q:'What is your favourite colour?', a:`My favourite colour is ${B(p.colour)}.`},
+        {pic:A('family',140), q:'Who is in your family?', a:`In my family there is ${B(p.family)}.`}]},
+      {n:3, title:'You Choose!', sub:'Two choices, one answer', color:'var(--gold)', cards:[
+        {pic:this.pics2(A('apple',100),A('banana',100)), q:'Do you want the apple or the banana?', a:'I want the '+B()},
+        {pic:this.pics2(A('milk',100),A('juice',100)), q:'Do you want milk or juice?', a:'I want '+B()},
+        {pic:this.pics2(A('ball',100),A('car',100)), q:'Do you want the ball or the car?', a:'I want the '+B()},
+        {pic:this.pics2(A('book',100),A('blocks',100)), q:'Do you want the book or the blocks?', a:'I want the '+B()},
+        {pic:this.pics2(this.kid('jump',100),this.kid('read',100)), q:'Do you want to jump or to read?', a:'I want to '+B()}]},
+      {n:4, title:'What is happening?', sub:'Actions & feelings', color:'var(--plum)', cards:[
+        {pic:this.kid('run',140), q:'What is he doing?', a:this.trace('He is r','unning'), full:'He is running.'},
+        {pic:this.kid('sleep',140), q:'What is he doing?', a:this.trace('He is s','leeping'), full:'He is sleeping.'},
+        {pic:this.kid('eat',140), q:'What is he doing?', a:this.trace('He is e','ating'), full:'He is eating.'},
+        {pic:this.kid('read',140), q:'What is he doing?', a:this.trace('He is r','eading'), full:'He is reading.'},
+        {pic:this.face('happy',140), q:'How does she feel?', a:this.trace('She feels h','appy'), full:'She feels happy.'},
+        {pic:this.face('sad',140), q:'How does he feel?', a:this.trace('He feels s','ad'), full:'He feels sad.'},
+        {pic:`<div style="display:flex;gap:8px">${this.face('happy',66)}${this.face('sad',66)}${this.face('angry',66)}${this.face('tired',66)}</div>`, q:'How do YOU feel today?', a:'I feel '+B()}]},
+      {n:5, title:'Real Conversations', sub:'Sentence starters & turns', color:'var(--blue)', cards:[
+        {pic:A('sun',120), q:'How was school today?', a:'School was '+B(), starter:'good · fun · okay · hard'},
+        {pic:A('ball',120), q:'What did you play today?', a:'I played '+B()},
+        {pic:A('family',120), q:'Who did you play with today?', a:'I played with '+B()},
+        {pic:this.kid('jump',120), q:'What do you want to do now?', a:'I want to '+B()},
+        {pic:this.face('happy',120), q:'How do you feel today?', a:'I feel '+B(), turn:'Now it\'s your turn to ask: "How do YOU feel?"'},
+        {pic:A('blocks',120), q:'What is your favourite game?', a:'My favourite game is '+B(), turn:'Now ask the same question back!'}]}
+    ];
+  }
+
+  /* ---------- stats ---------- */
+  totalStars(){ let t=0; const log=this.state.log; for(const w in log) for(const d in log[w]) t += log[w][d].own; return t; }
+  weekStats(n){ const w=this.state.log['w'+n]||{}; let days=0,asked=0,own=0; for(const d in w){days++;asked+=w[d].asked;own+=w[d].own;} return {days,asked,own}; }
+
+  /* ---------- session flow ---------- */
+  startWeek(n){
+    const w = this.buildWeeks().find(x=>x.n===n);
+    this.sfx('tap');
+    this.setState({screen:'session', sess:w, i:0, own:0, asked:0, phase:'ask', hinted:false}, ()=>this.autoRead());
+  }
+  autoRead(){
+    if(!(this.props.autoRead ?? true)) return;
+    clearTimeout(this._t);
+    this._t = setTimeout(()=>{ const c=this.card(); if(c && this.state.phase==='ask') this.speak(c.q); }, 500);
+  }
+  card(){ const s=this.state; return s.sess ? s.sess.cards[s.i] : null; }
+  pauseSecs(){ return this.props.pauseSeconds ?? 5; }
+  startPause(){
+    this.sfx('tap');
+    this.setState({phase:'pause'});
+    clearTimeout(this._t);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this._t = setTimeout(()=>{ this.sfx('reveal'); this.setState({phase:'answer'}); }, reduced?1200:this.pauseSecs()*1000);
+  }
+  mark(own){
+    const s = this.state, celebrate = this.props.celebrations ?? true;
+    if(own){ this.sfx('star'); if(celebrate){ this.setState({burst:true}); clearTimeout(this._b); this._b=setTimeout(()=>this.setState({burst:false}),850); } }
+    else this.sfx('tap');
+    const i = s.i+1, own2 = s.own+(own?1:0), asked = s.asked+1;
+    if(i >= s.sess.cards.length){
+      this.saveLog(own2, asked);
+      this.sfx('fanfare');
+      if(own2>0 && celebrate) this.dropConfetti();
+      this.setState({i, own:own2, asked, screen:'done'});
+    } else {
+      this.setState({i, own:own2, asked, phase:'ask', hinted:false}, ()=>this.autoRead());
+    }
+  }
+  saveLog(own, asked){
+    const log = this.state.log, key='w'+this.state.sess.n, day=new Date().toISOString().slice(0,10);
+    if(!log[key]) log[key]={};
+    const prev = log[key][day]||{asked:0,own:0};
+    log[key][day] = {asked:prev.asked+asked, own:prev.own+own};
+    this.stSet('log', log);
+    this.setState({log});
+  }
+  endEarly(){
+    clearTimeout(this._t);
+    if(this.state.asked>0) this.saveLog(this.state.own, this.state.asked);
+    this.setState({screen:'home', asked:0, own:0});
+  }
+  dropConfetti(){
+    const colors = ['#F07A5F','#3FB8A9','#F2B84B','#9C7BB5','#5B8DBE','#EF6A6A'];
+    const pieces = [];
+    for(let i=0;i<38;i++){
+      pieces.push({key:i, style:{position:'fixed', top:'-24px', left:(Math.random()*100)+'%', width:'10px', height:'14px',
+        borderRadius:'3px', background:colors[i%colors.length], zIndex:60, pointerEvents:'none',
+        transform:`rotate(${Math.floor(Math.random()*180)}deg)`,
+        animation:`fall ${(2+Math.random()*1.5).toFixed(2)}s ease-in ${(Math.random()*.7).toFixed(2)}s forwards`}});
+    }
+    this.setState({confetti:pieces});
+    clearTimeout(this._c);
+    this._c = setTimeout(()=>this.setState({confetti:[]}), 4500);
+  }
+
+  /* ---------- render ---------- */
+  renderVals(){
+    const s = this.state, p = s.profile;
+    const numStyle = (bg, size)=>({width:size||'50px', height:size||'50px', borderRadius:'17px', background:bg, color:'#fff',
+      fontFamily:"'Baloo 2',sans-serif", fontWeight:800, fontSize:'21px', display:'flex', alignItems:'center', justifyContent:'center', flex:'0 0 auto'});
+    const weeksData = this.buildWeeks();
+    const weeks = weeksData.map(w=>({n:w.n, title:w.title, sub:w.sub+' · '+w.cards.length+' cards', stars:this.weekStats(w.n).own,
+      numStyle:numStyle(w.color), open:()=>this.startWeek(w.n)}));
+
+    const total = this.totalStars();
+    const badgeDefs = [{at:5,icon:'🌱',label:'First 5'},{at:15,icon:'🌟',label:'Shining 15'},{at:30,icon:'🎈',label:'Big 30'},{at:60,icon:'🏆',label:'Super 60'}];
+    const badges = badgeDefs.map(b=>({icon:b.icon, label:b.label, hint:b.at+' own answers',
+      style:{flex:1, textAlign:'center', padding:'10px 4px', borderRadius:'16px',
+        background: total>=b.at ? 'var(--gold-soft)' : 'var(--card)',
+        border: total>=b.at ? '2px solid var(--gold)' : '2px solid var(--line)',
+        color: total>=b.at ? 'var(--golddark)' : 'var(--sub)',
+        filter: total>=b.at ? 'none' : 'grayscale(1)', opacity: total>=b.at ? 1 : .55}}));
+
+    const steps = [
+      {n:1, text:'I listen to the question.', hint:'Ears on!', bg:'var(--coral)', icon:'ear'},
+      {n:2, text:'I keep my lips quiet.', hint:'I do not say the question.', bg:'var(--teal)', icon:'shh'},
+      {n:3, text:'I think about MY answer.', hint:'Thinking time is allowed!', bg:'var(--gold)', icon:'think'},
+      {n:4, text:'I say MY answer.', hint:'My words are my superpower!', bg:'var(--blue)', icon:'say'}
+    ].map(x=>({n:x.n, text:x.text, hint:x.hint, numStyle:numStyle(x.bg,'42px'), iconEl:this.svgEl(this.icon(x.icon,56))}));
+
+    const fieldDefs = [
+      {k:'name', label:"Child's name", ph:'Ivan'}, {k:'age', label:'Age', ph:'7'},
+      {k:'city', label:'Town / city you live in', ph:'e.g. Kampala'}, {k:'food', label:'Favourite food', ph:'e.g. chips'},
+      {k:'animal', label:'Favourite animal', ph:'e.g. dogs'}, {k:'colour', label:'Favourite colour', ph:'e.g. blue'},
+      {k:'family', label:'Who is in the family (short list)', ph:'e.g. Mum, Dad and me'}
+    ];
+    const fields = fieldDefs.map(f=>({label:f.label, ph:f.ph, value:(s.draft[f.k] ?? p[f.k]) || '',
+      onChange:(e)=>this.setState({draft:{...this.state.draft, [f.k]:e.target.value}})}));
+
+    /* session */
+    const c = this.card();
+    const dots = c ? s.sess.cards.map((_,j)=>({style:{width:'11px', height:'11px', borderRadius:'50%',
+      background: j<s.i ? 'var(--teal)' : j===s.i ? 'var(--coral)' : 'var(--line)',
+      transform: j===s.i ? 'scale(1.25)' : 'none', transition:'all .2s'}})) : [];
+    let answerHtml = '';
+    if(c && s.phase==='answer'){
+      answerHtml = (s.hinted && c.full) ? '<b>'+c.full+'</b>' : c.a;
+      if(c.starter) answerHtml += `<div style="font-size:13px;color:var(--sub);font-weight:600;font-family:'Nunito',sans-serif;margin-top:6px">Ideas: ${c.starter}</div>`;
+      if(c.turn) answerHtml += `<div style="font-size:14px;color:var(--blue);font-weight:600;font-family:'Nunito',sans-serif;margin-top:8px">🔁 ${c.turn}</div>`;
+    }
+    const reduced = typeof window!=='undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const wk = this.buildWeeks();
+    const chartRows = wk.map(w=>{
+      const st = this.weekStats(w.n);
+      return {n:w.n, title:w.title, numStyle:numStyle(w.color,'42px'), own:st.own,
+        detail: st.days===0 ? 'Not practised yet' : `${st.days} day${st.days>1?'s':''} practised · ${st.asked} questions · ${st.own} own answers`};
+    });
+
+    return {
+      isHome: s.screen==='home', isSteps: s.screen==='steps', isSetup: s.screen==='setup',
+      isSession: s.screen==='session', isDone: s.screen==='done', isChart: s.screen==='chart',
+      childName: p.name||'Ivan', initial: (p.name||'I').trim().charAt(0).toUpperCase(),
+      totalStars: total, weeks, badges, steps, fields,
+      goHome: ()=>{ this.sfx('tap'); this.setState({screen:'home', draft:{}}); },
+      goSteps: ()=>{ this.sfx('tap'); this.setState({screen:'steps'}); },
+      goChart: ()=>{ this.sfx('tap'); this.setState({screen:'chart'}); },
+      goSetup: ()=>{ this.sfx('tap'); this.setState({screen:'setup', draft:{...p}}); },
+      goHomeFromDone: ()=>{ this.sfx('tap'); this.setState({screen:'home'}); },
+      saveSetup: ()=>{ const np={...p, ...this.state.draft}; Object.keys(np).forEach(k=>np[k]=(np[k]||'').trim()); this.stSet('profile',np); this.sfx('star'); this.setState({profile:np, screen:'home', draft:{}}); },
+      toggleSound: ()=>{ const prefs={...s.prefs, sound:!s.prefs.sound}; this.stSet('prefs',prefs); this.setState({prefs}, ()=>{ if(prefs.sound) this.sfx('tap'); }); },
+      toggleQuiet: ()=>{ const prefs={...s.prefs, quiet:!s.prefs.quiet}; this.stSet('prefs',prefs); this.setState({prefs}, ()=>this.applyTheme()); },
+      soundLabel: s.prefs.sound ? '🔊 Sounds on' : '🔇 Sounds off',
+      quietLabel: s.prefs.quiet ? '🌙 Evening mode on' : '☀️ Day mode',
+      /* session */
+      sessTitle: s.sess ? 'Week '+s.sess.n+' · '+s.sess.title : '',
+      dots,
+      picEl: c ? this.svgEl(c.pic) : null,
+      question: c ? c.q : '',
+      speakNow: ()=>{ const cc=this.card(); if(cc) this.speak(cc.q); },
+      pauseOn: s.screen==='session' && s.phase==='pause',
+      pauseBtnOn: s.screen==='session' && s.phase==='ask',
+      answerOn: s.screen==='session' && s.phase==='answer',
+      hintOn: s.screen==='session' && s.phase==='answer' && !!(c && c.full) && !s.hinted,
+      judgeOn: s.screen==='session' && s.phase==='answer',
+      ringStyle: {fill:'none', stroke:'var(--teal)', strokeWidth:10, strokeLinecap:'round', strokeDasharray:408, strokeDashoffset:0,
+        animation:`count ${reduced?1.2:this.pauseSecs()}s linear forwards`},
+      shhEl: this.svgEl(this.icon('shh',80)),
+      answerEl: answerHtml ? React.createElement('div',{dangerouslySetInnerHTML:{__html:answerHtml}}) : null,
+      startPause: ()=>this.startPause(),
+      showHint: ()=>{ this.sfx('tap'); this.setState({hinted:true}); },
+      markOwn: ()=>this.mark(true),
+      markHelp: ()=>this.mark(false),
+      endEarly: ()=>this.endEarly(),
+      /* done */
+      doneHead: s.own>0 ? 'Amazing talking, '+(p.name||'Ivan')+'!' : 'Great practice!',
+      doneStars: s.own,
+      doneNote: s.asked>0 && s.own===s.asked ? 'Every single answer was in their own words — celebrate big tonight!' :
+        s.own>0 ? 'Own answers: '+s.own+' of '+s.asked+'. Every one is a win — the cue cards are doing their job.' :
+        'No own answers yet is okay — it means the cue is needed a little longer. Same cards tomorrow, same calm routine.',
+      /* chart & fx */
+      chartRows, burstOn: s.burst, confetti: s.confetti
+    };
+  }
+}
+</script>
+</body>
+</html>
